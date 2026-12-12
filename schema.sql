@@ -6,10 +6,10 @@ CREATE TABLE IF NOT EXISTS app_users (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Seed default admin (username: asdw1234, password: asdw1234)
+-- Seed default admin (username: admin, password: admin@1234)
 -- Automatically upgrades to scrypt password hash on first login
 INSERT INTO app_users (username, role, password_hash)
-VALUES ('admin', 'admin', 'admin@1234')
+VALUES ('Admin', 'admin', 'admin@1234')
 ON CONFLICT (username) DO NOTHING;
 
 -- 2. Master Grocery Items Table
