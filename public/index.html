@@ -177,7 +177,7 @@
       }
 
       .toolbar {
-        padding: 12px 14px;
+        padding: 10px 14px;
         background: var(--card);
         border-bottom: 1px solid var(--border);
         display: flex;
@@ -185,18 +185,61 @@
         position: sticky;
         top: 52px;
         z-index: 15;
+        align-items: center;
       }
 
-      .toolbar input {
+      .search-wrap {
+        position: relative;
         flex: 1;
-        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+      }
+
+      .search-wrap input {
+        width: 100%;
+        padding: 10px 30px 10px 12px;
         border: 1px solid var(--border);
         border-radius: 10px;
         font-size: 0.95rem;
         outline: none;
       }
 
-      .toolbar input:focus {
+      .search-wrap input:focus {
+        border-color: var(--primary);
+      }
+
+      .clear-search-btn {
+        position: absolute;
+        right: 8px;
+        background: #e5e7eb;
+        color: var(--text);
+        border: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        font-size: 0.75rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .filter-chip {
+        background: #f3f4f6;
+        color: var(--text);
+        border: 1px solid var(--border);
+        padding: 9px 10px;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .filter-chip.active {
+        background: var(--accent);
+        color: var(--primary-dark);
         border-color: var(--primary);
       }
 
@@ -253,32 +296,32 @@
       .item-card {
         background: var(--card);
         border-radius: 12px;
-        padding: 10px;
+        padding: 12px 14px;
         margin-bottom: 10px;
         display: flex;
         align-items: center;
         gap: 12px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-        border: 1px solid var(--border);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        border: 1.5px solid var(--border);
+        transition:
+          background 0.15s ease,
+          border-color 0.15s ease;
+      }
+
+      /* Highlight cards that are currently in the cart */
+      .item-card.in-cart-highlight {
+        background: #f2fbf6;
+        border-color: #86efac;
       }
 
       .item-card.checked {
         opacity: 0.6;
         background: #f9fafb;
+        border-color: var(--border);
       }
 
       .item-card.checked .item-name {
         text-decoration: line-through;
-      }
-
-      .item-img {
-        width: 58px;
-        height: 58px;
-        border-radius: 10px;
-        object-fit: cover;
-        background: #eef2f6;
-        flex-shrink: 0;
-        border: 1px solid var(--border);
       }
 
       .item-info {
@@ -288,16 +331,20 @@
 
       .item-name {
         font-weight: 600;
-        font-size: 0.98rem;
+        font-size: 1rem;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
 
       .item-meta {
-        font-size: 0.8rem;
+        font-size: 0.82rem;
         color: var(--muted);
-        margin-top: 2px;
+        margin-top: 3px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
       }
 
       .price-tag {
@@ -305,11 +352,22 @@
         font-weight: 600;
       }
 
+      .total-pack-pill {
+        background: #dcfce7;
+        color: #14532d;
+        font-weight: 700;
+        font-size: 0.78rem;
+        padding: 2px 7px;
+        border-radius: 6px;
+        border: 1px solid #bbf7d0;
+      }
+
       .item-controls {
         display: flex;
         flex-direction: column;
         align-items: flex-end;
         gap: 6px;
+        flex-shrink: 0;
       }
 
       .line-total {
@@ -318,48 +376,66 @@
         color: var(--primary-dark);
       }
 
+      /* High-contrast solid green stepper for active cart quantities */
       .stepper {
         display: flex;
         align-items: center;
-        background: var(--accent);
+        background: var(--primary);
         border-radius: 8px;
         overflow: hidden;
-        border: 1px solid #cde7d8;
+        box-shadow: 0 2px 4px rgba(27, 127, 70, 0.25);
       }
 
       .stepper button {
         background: transparent;
         border: none;
-        color: var(--primary-dark);
+        color: #ffffff;
         font-weight: 700;
-        font-size: 1.05rem;
-        width: 30px;
-        height: 30px;
+        font-size: 1.1rem;
+        width: 32px;
+        height: 32px;
         cursor: pointer;
+      }
+
+      .stepper button:active:not(:disabled) {
+        background: var(--primary-dark);
+      }
+
+      .stepper button:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
       }
 
       .stepper span {
-        min-width: 26px;
+        min-width: 28px;
         text-align: center;
         font-weight: 700;
-        font-size: 0.9rem;
-        color: var(--primary-dark);
+        font-size: 0.92rem;
+        color: #ffffff;
+        background: rgba(0, 0, 0, 0.14);
+        line-height: 32px;
       }
 
+      /* Distinct light outlined "+ Add" button for unselected items */
       .add-cart-btn {
-        background: var(--accent);
+        background: #ffffff;
         color: var(--primary-dark);
-        border: 1px solid #cde7d8;
-        padding: 6px 12px;
+        border: 1.5px solid var(--primary);
+        padding: 6px 14px;
         border-radius: 8px;
-        font-weight: 600;
+        font-weight: 700;
         font-size: 0.85rem;
         cursor: pointer;
+      }
+
+      .add-cart-btn:active {
+        background: var(--accent);
       }
 
       .mini-actions {
         display: flex;
         gap: 10px;
+        margin-top: 5px;
       }
 
       .mini-actions button {
@@ -408,7 +484,6 @@
         flex-shrink: 0;
       }
 
-      /* Cart Summary Box */
       .cart-summary-card {
         background: var(--card);
         border: 1.5px solid #cde7d8;
@@ -524,15 +599,6 @@
         font-weight: 600;
       }
 
-      .form-row {
-        display: flex;
-        gap: 10px;
-      }
-
-      .form-row .form-group {
-        flex: 1;
-      }
-
       .form-group {
         margin-bottom: 12px;
       }
@@ -555,22 +621,6 @@
         font-size: 0.95rem;
       }
 
-      .img-preview-box {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-top: 6px;
-      }
-
-      .img-preview-box img {
-        width: 64px;
-        height: 64px;
-        border-radius: 10px;
-        object-fit: cover;
-        border: 1px solid var(--border);
-        background: #f3f4f6;
-      }
-
       .modal-footer {
         display: flex;
         justify-content: flex-end;
@@ -590,7 +640,6 @@
         cursor: pointer;
       }
 
-      /* User Management List inside Modal */
       .section-divider {
         border-top: 1px solid var(--border);
         margin: 16px 0;
@@ -746,13 +795,31 @@
       <!-- CATALOG VIEW -->
       <section id="catalogView">
         <div class="toolbar">
-          <input
-            type="text"
-            id="searchInput"
-            placeholder="Search items (e.g. Dal, Rice)..."
-          />
+          <div class="search-wrap">
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Search items (e.g. Dal, Rice)..."
+            />
+            <button
+              type="button"
+              id="btnClearSearch"
+              class="clear-search-btn hidden"
+              title="Clear search"
+            >
+              ×
+            </button>
+          </div>
+          <button
+            type="button"
+            id="btnFilterInCart"
+            class="filter-chip"
+            title="Show only items in cart"
+          >
+            In Cart
+          </button>
           <button type="button" class="btn-primary admin-only" id="btnNewItem">
-            + New Item
+            + New
           </button>
         </div>
         <div class="container" id="catalogList"></div>
@@ -763,7 +830,7 @@
         <div class="container">
           <div class="cart-header-bar">
             <button type="button" class="btn-outline-danger" id="btnClearCart">
-              Clear
+              Clear Cart
             </button>
             <div class="cart-export-actions">
               <button type="button" class="btn-primary" id="btnExportPdf">
@@ -797,40 +864,23 @@
           </div>
 
           <div class="form-group">
-            <label for="itemUnitInput">Pack Size / Note (Optional)</label>
+            <label for="itemUnitInput">Pack Size / Unit (Optional)</label>
             <input
               type="text"
               id="itemUnitInput"
-              placeholder="e.g., 1 kg pack, 5 L can, 200g"
+              placeholder="e.g., 250g, 1 kg, 500ml, 1 pack"
             />
           </div>
 
-          <div class="form-row">
-            <div class="form-group">
-              <label for="itemPriceInput">Price (₹)</label>
-              <input
-                type="number"
-                id="itemPriceInput"
-                placeholder="0"
-                min="0"
-                step="0.01"
-              />
-            </div>
-            <div class="form-group">
-              <label for="itemQtyInput">Default Qty</label>
-              <input type="number" id="itemQtyInput" value="1" min="1" />
-            </div>
-          </div>
-
           <div class="form-group">
-            <label for="itemImageInput">Photo (Camera or Gallery)</label>
-            <input type="file" id="itemImageInput" accept="image/*" />
-            <div class="img-preview-box">
-              <img id="imagePreview" src="" alt="Preview" />
-              <span style="font-size: 0.78rem; color: var(--muted)"
-                >Auto-compressed for cloud sync</span
-              >
-            </div>
+            <label for="itemPriceInput">Price per Pack (₹)</label>
+            <input
+              type="number"
+              id="itemPriceInput"
+              placeholder="0"
+              min="0"
+              step="0.01"
+            />
           </div>
 
           <div class="modal-footer">
@@ -858,7 +908,6 @@
             <h2>Manage Users &amp; Admin Password</h2>
           </div>
 
-          <!-- User CRUD Section -->
           <div>
             <div class="section-subtitle">
               Allowed Users (Master List + Shared Cart)
@@ -885,11 +934,10 @@
             <div id="userListContainer" class="user-list-box"></div>
             <p class="helper-note">
               Users log in with their username only. Admin username is
-              <strong>admin</strong>.
+              <strong>asdw1234</strong>.
             </p>
           </div>
 
-          <!-- Admin Password Change Section -->
           <div class="section-divider">
             <div class="section-subtitle">Change Admin Password</div>
             <div class="form-group">
@@ -939,7 +987,8 @@
     </div>
 
     <script>
-      const ADMIN_USERNAME = "admin";
+      const ADMIN_USERNAME = "asdw1234";
+      const MAX_ITEM_QTY = 10;
       const STORAGE_TOKEN_KEY = "grocery_auth_token";
       const STORAGE_ROLE_KEY = "grocery_auth_role";
       const STORAGE_USER_KEY = "grocery_auth_user";
@@ -950,6 +999,7 @@
       let currentUsername = null;
       let authToken = null;
       let activeRequests = 0;
+      let filterOnlyInCart = false;
 
       function isAdmin() {
         return currentRole === "admin";
@@ -959,6 +1009,53 @@
         return Boolean(
           authToken && (currentRole === "admin" || currentRole === "user"),
         );
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatMoney(val) {
+        const num = Number(val) || 0;
+        return num % 1 === 0 ? num.toFixed(0) : num.toFixed(2);
+      }
+
+      /**
+       * Calculates total pack quantity (e.g., "250g" * 3 => "750g", "250g" * 4 => "1kg")
+       */
+      function calculateTotalPack(unitStr, qty) {
+        const cleanUnit = (unitStr || "").trim();
+        if (!cleanUnit) return "";
+        if (qty <= 1) return cleanUnit;
+
+        const match = cleanUnit.match(/^(\d+(?:\.\d+)?)\s*([a-zA-Z]+)$/);
+        if (match) {
+          const baseVal = parseFloat(match[1]);
+          const rawUnit = match[2];
+          const lowerUnit = rawUnit.toLowerCase();
+          let total = Number((baseVal * qty).toFixed(3));
+          let displayUnit = rawUnit;
+
+          if (
+            (lowerUnit === "g" || lowerUnit === "gm" || lowerUnit === "gms") &&
+            total >= 1000
+          ) {
+            total = Number((total / 1000).toFixed(3));
+            displayUnit = "kg";
+          } else if (lowerUnit === "ml" && total >= 1000) {
+            total = Number((total / 1000).toFixed(3));
+            displayUnit = "L";
+          }
+
+          return `${total}${displayUnit}`;
+        }
+
+        return `${cleanUnit} × ${qty}`;
       }
 
       function setSyncing(delta) {
@@ -1136,7 +1233,6 @@
         document.getElementById("usernameInput").focus();
       }
 
-      // Automatically sync when returning to the app/tab on a phone (zero background polling)
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden && isAuthenticated() && activeRequests === 0) {
           refreshUI(true);
@@ -1160,17 +1256,18 @@
         }
 
         container.innerHTML = allowedUsers
-          .map(
-            (uname) => `
-        <div class="user-row">
-          <span>👤 ${uname}</span>
-          <div class="user-row-actions">
-            <button type="button" data-user-action="edit" data-username="${uname}">Edit</button>
-            <button type="button" class="del" data-user-action="delete" data-username="${uname}">Delete</button>
+          .map((uname) => {
+            const safeUname = escapeHtml(uname);
+            return `
+          <div class="user-row">
+            <span>👤 ${safeUname}</span>
+            <div class="user-row-actions">
+              <button type="button" data-user-action="edit" data-username="${safeUname}">Edit</button>
+              <button type="button" class="del" data-user-action="delete" data-username="${safeUname}">Delete</button>
+            </div>
           </div>
-        </div>
-      `,
-          )
+        `;
+          })
           .join("");
       }
 
@@ -1276,71 +1373,11 @@
 
       /* ---------------- GROCERY CATALOG & CART ---------------- */
 
-      const PLACEHOLDER_IMG =
-        "data:image/svg+xml;utf8," +
-        encodeURIComponent(
-          `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
-        <rect width="120" height="120" fill="#e8f5ee"/>
-        <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="42">🛍️</text>
-      </svg>`,
-        );
-
-      let currentBase64Image = PLACEHOLDER_IMG;
-
-      function formatMoney(val) {
-        const num = Number(val) || 0;
-        return num % 1 === 0 ? num.toFixed(0) : num.toFixed(2);
-      }
-
-      function handleImageUpload(event) {
-        if (!isAdmin()) return;
-        const file = event.target.files ? event.target.files[0] : null;
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement("canvas");
-            const MAX_SIZE = 160;
-            let width = img.width;
-            let height = img.height;
-
-            if (width > height) {
-              if (width > MAX_SIZE) {
-                height *= MAX_SIZE / width;
-                width = MAX_SIZE;
-              }
-            } else {
-              if (height > MAX_SIZE) {
-                width *= MAX_SIZE / height;
-                height = MAX_SIZE;
-              }
-            }
-
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext("2d");
-            if (ctx) {
-              ctx.drawImage(img, 0, 0, width, height);
-              currentBase64Image = canvas.toDataURL("image/jpeg", 0.75);
-              document.getElementById("imagePreview").src = currentBase64Image;
-            }
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      }
-
       function resetModalFields() {
-        document.getElementById("itemImageInput").value = "";
         document.getElementById("editItemId").value = "";
         document.getElementById("itemNameInput").value = "";
         document.getElementById("itemUnitInput").value = "";
         document.getElementById("itemPriceInput").value = "";
-        document.getElementById("itemQtyInput").value = "1";
-        currentBase64Image = PLACEHOLDER_IMG;
-        document.getElementById("imagePreview").src = currentBase64Image;
       }
 
       function openModal(id = null) {
@@ -1363,11 +1400,6 @@
           document.getElementById("itemUnitInput").value = item.unit || "";
           document.getElementById("itemPriceInput").value =
             item.price > 0 ? String(item.price) : "";
-          document.getElementById("itemQtyInput").value = String(
-            item.defaultQty || 1,
-          );
-          currentBase64Image = item.image || PLACEHOLDER_IMG;
-          document.getElementById("imagePreview").src = currentBase64Image;
         } else {
           modalTitle.textContent = "Add Grocery Item";
           btnSaveAndAddNew.classList.remove("hidden");
@@ -1394,22 +1426,11 @@
           document.getElementById("itemPriceInput").value,
         );
         const price = !isNaN(parsedPrice) && parsedPrice >= 0 ? parsedPrice : 0;
-        const defaultQty = Math.max(
-          1,
-          parseInt(document.getElementById("itemQtyInput").value, 10) || 1,
-        );
 
         try {
           await apiFetch("/items", {
             method: "POST",
-            body: JSON.stringify({
-              id,
-              name,
-              unit,
-              price,
-              defaultQty,
-              image: currentBase64Image,
-            }),
+            body: JSON.stringify({ id, name, unit, price }),
           });
           await refreshUI();
 
@@ -1471,7 +1492,7 @@
           checked: item.checked,
         };
         item.inCart = true;
-        item.cartQty = item.defaultQty || 1;
+        item.cartQty = 1; // Always add 1 on click
         item.checked = false;
         renderCatalog();
         renderCart();
@@ -1484,14 +1505,20 @@
         const item = items.find((i) => i.id === id);
         if (!item) return;
 
+        const currentQty = item.cartQty || 1;
+        const newQty = currentQty + delta;
+
+        // Enforce maximum quantity <= 10
+        if (newQty > MAX_ITEM_QTY) return;
+
         const snapshot = {
           inCart: item.inCart,
           cartQty: item.cartQty,
           checked: item.checked,
         };
-        const newQty = (item.cartQty || 1) + delta;
         if (newQty <= 0) {
           item.inCart = false;
+          item.cartQty = 1;
           item.checked = false;
         } else {
           item.cartQty = newQty;
@@ -1534,20 +1561,27 @@
       }
 
       function renderCatalog() {
-        const query = document
-          .getElementById("searchInput")
-          .value.toLowerCase();
+        const searchEl = document.getElementById("searchInput");
+        const query = searchEl.value.toLowerCase();
+        document
+          .getElementById("btnClearSearch")
+          .classList.toggle("hidden", query.length === 0);
+
         const container = document.getElementById("catalogList");
-        const filtered = items.filter(
-          (i) =>
+        const filtered = items.filter((i) => {
+          const matchesQuery =
             i.name.toLowerCase().includes(query) ||
-            (i.unit && i.unit.toLowerCase().includes(query)),
-        );
+            (i.unit && i.unit.toLowerCase().includes(query));
+          const matchesFilter = !filterOnlyInCart || i.inCart;
+          return matchesQuery && matchesFilter;
+        });
 
         if (filtered.length === 0) {
-          const emptyHint = isAdmin()
-            ? 'Tap "+ New Item" above to add groceries with photos &amp; prices.'
-            : "No grocery items available in the master list.";
+          const emptyHint = filterOnlyInCart
+            ? 'No items added to cart yet. Tap "In Cart" again to view all items.'
+            : isAdmin()
+              ? 'Tap "+ New" above to add grocery items.'
+              : "No grocery items found.";
           container.innerHTML = `<div class="empty-state"><h3>No items found</h3><p>${emptyHint}</p></div>`;
           return;
         }
@@ -1555,38 +1589,48 @@
         const adminUser = isAdmin();
         container.innerHTML = filtered
           .map((item) => {
+            const qty = item.cartQty || 1;
             const metaParts = [];
-            if (item.unit) metaParts.push(item.unit);
+            if (item.unit)
+              metaParts.push(`<span>${escapeHtml(item.unit)}</span>`);
             if (item.price > 0)
               metaParts.push(
                 `<span class="price-tag">₹${formatMoney(item.price)}</span>`,
               );
-            metaParts.push(`Default: ${item.defaultQty}`);
+
+            // Show calculated Pack Size * quantity while adding (e.g., 250g * 3 => Total: 750g)
+            const totalPack = item.inCart
+              ? calculateTotalPack(item.unit, qty)
+              : "";
+            if (totalPack) {
+              metaParts.push(
+                `<span class="total-pack-pill">Total: ${escapeHtml(totalPack)}</span>`,
+              );
+            }
 
             const adminActionsHtml = adminUser
-              ? `<div class="mini-actions" style="margin-top: 4px;">
-               <button type="button" data-action="edit" data-id="${item.id}">Edit</button>
-               <button type="button" class="del" data-action="delete" data-id="${item.id}">Delete</button>
+              ? `<div class="mini-actions">
+               <button type="button" data-action="edit" data-id="${escapeHtml(item.id)}">Edit</button>
+               <button type="button" class="del" data-action="delete" data-id="${escapeHtml(item.id)}">Delete</button>
              </div>`
               : "";
 
             return `
-          <div class="item-card">
-            <img class="item-img" src="${item.image || PLACEHOLDER_IMG}" alt="${item.name}" />
+          <div class="item-card ${item.inCart ? "in-cart-highlight" : ""}">
             <div class="item-info">
-              <div class="item-name">${item.name}</div>
-              <div class="item-meta">${metaParts.join(" • ")}</div>
+              <div class="item-name">${escapeHtml(item.name)}</div>
+              ${metaParts.length > 0 ? `<div class="item-meta">${metaParts.join(" <span>•</span> ")}</div>` : ""}
               ${adminActionsHtml}
             </div>
             <div class="item-controls">
               ${
                 item.inCart
                   ? `<div class="stepper">
-                      <button type="button" data-action="dec" data-id="${item.id}">−</button>
-                      <span>${item.cartQty}</span>
-                      <button type="button" data-action="inc" data-id="${item.id}">+</button>
+                      <button type="button" data-action="dec" data-id="${escapeHtml(item.id)}">−</button>
+                      <span>${qty}</span>
+                      <button type="button" data-action="inc" data-id="${escapeHtml(item.id)}" ${qty >= MAX_ITEM_QTY ? "disabled" : ""}>+</button>
                     </div>`
-                  : `<button type="button" class="add-cart-btn" data-action="add" data-id="${item.id}">+ Add</button>`
+                  : `<button type="button" class="add-cart-btn" data-action="add" data-id="${escapeHtml(item.id)}">+ Add</button>`
               }
             </div>
           </div>
@@ -1620,23 +1664,29 @@
             totalPrice += lineSubtotal;
 
             const subDetails = [];
-            if (item.unit) subDetails.push(item.unit);
+            if (item.unit)
+              subDetails.push(`<span>${escapeHtml(item.unit)}</span>`);
+            const totalPack = calculateTotalPack(item.unit, qty);
+            if (totalPack) {
+              subDetails.push(
+                `<span class="total-pack-pill">Total: ${escapeHtml(totalPack)}</span>`,
+              );
+            }
             if (unitPrice > 0)
-              subDetails.push(`₹${formatMoney(unitPrice)} each`);
+              subDetails.push(`<span>₹${formatMoney(unitPrice)} each</span>`);
 
             return `
-          <div class="item-card ${item.checked ? "checked" : ""}">
-            <input type="checkbox" class="check-box" data-action="toggle" data-id="${item.id}" ${item.checked ? "checked" : ""} />
-            <img class="item-img" src="${item.image || PLACEHOLDER_IMG}" alt="${item.name}" />
+          <div class="item-card ${item.checked ? "checked" : "in-cart-highlight"}">
+            <input type="checkbox" class="check-box" data-action="toggle" data-id="${escapeHtml(item.id)}" ${item.checked ? "checked" : ""} />
             <div class="item-info">
-              <div class="item-name">${item.name}</div>
-              <div class="item-meta">${subDetails.length > 0 ? subDetails.join(" • ") : "Standard"}</div>
+              <div class="item-name">${escapeHtml(item.name)}</div>
+              ${subDetails.length > 0 ? `<div class="item-meta">${subDetails.join(" <span>•</span> ")}</div>` : ""}
             </div>
             <div class="item-controls">
               <div class="stepper">
-                <button type="button" data-action="dec" data-id="${item.id}">−</button>
+                <button type="button" data-action="dec" data-id="${escapeHtml(item.id)}">−</button>
                 <span>${qty}</span>
-                <button type="button" data-action="inc" data-id="${item.id}">+</button>
+                <button type="button" data-action="inc" data-id="${escapeHtml(item.id)}" ${qty >= MAX_ITEM_QTY ? "disabled" : ""}>+</button>
               </div>
               ${unitPrice > 0 ? `<div class="line-total">₹${formatMoney(lineSubtotal)}</div>` : ""}
             </div>
@@ -1708,12 +1758,14 @@
           const unitPrice = item.price || 0;
           const lineTotal = unitPrice * qty;
           totalPrice += lineTotal;
+          const totalPack = calculateTotalPack(item.unit, qty) || "-";
+
           return [
             idx + 1,
-            "",
             item.name,
             item.unit || "-",
             qty,
+            totalPack,
             unitPrice > 0 ? `Rs. ${formatMoney(unitPrice)}` : "-",
             unitPrice > 0 ? `Rs. ${formatMoney(lineTotal)}` : "-",
           ];
@@ -1732,14 +1784,14 @@
         doc.autoTable({
           startY: 31,
           head: [
-            ["#", "Photo", "Item Name", "Pack / Note", "Qty", "Price", "Total"],
+            ["#", "Item Name", "Pack", "Qty", "Total Size", "Price", "Total"],
           ],
           body: rows,
           foot: [
             [
               "",
-              "",
               `Total Items: ${cartItems.length}`,
+              "",
               "",
               "",
               "Grand Total",
@@ -1754,32 +1806,13 @@
             fontStyle: "bold",
           },
           columnStyles: {
-            0: { cellWidth: 9 },
-            1: { cellWidth: 16, minCellHeight: 16 },
-            2: { cellWidth: "auto", fontStyle: "bold" },
-            3: { cellWidth: 28 },
-            4: { cellWidth: 14, halign: "center", fontStyle: "bold" },
-            5: { cellWidth: 22, halign: "right" },
-            6: { cellWidth: 25, halign: "right", fontStyle: "bold" },
-          },
-          didDrawCell: (data) => {
-            if (data.section === "body" && data.column.index === 1) {
-              const item = cartItems[data.row.index];
-              if (
-                item &&
-                item.image &&
-                item.image.startsWith("data:image/jpeg")
-              ) {
-                doc.addImage(
-                  item.image,
-                  "JPEG",
-                  data.cell.x + 2,
-                  data.cell.y + 2,
-                  12,
-                  12,
-                );
-              }
-            }
+            0: { cellWidth: 10 },
+            1: { cellWidth: "auto", fontStyle: "bold" },
+            2: { cellWidth: 22 },
+            3: { cellWidth: 14, halign: "center", fontStyle: "bold" },
+            4: { cellWidth: 26, fontStyle: "bold" },
+            5: { cellWidth: 24, halign: "right" },
+            6: { cellWidth: 26, halign: "right", fontStyle: "bold" },
           },
         });
 
@@ -1818,9 +1851,7 @@
             });
             event.target.value = "";
             await refreshUI();
-            alert(
-              `Restored ${res.restoredCount} items to cloud database successfully!`,
-            );
+            alert(`Restored ${res.restoredCount} items successfully!`);
           } catch (err) {
             alert("Could not import file: " + err.message);
           }
@@ -1886,6 +1917,19 @@
         .getElementById("searchInput")
         .addEventListener("input", renderCatalog);
       document
+        .getElementById("btnClearSearch")
+        .addEventListener("click", () => {
+          document.getElementById("searchInput").value = "";
+          renderCatalog();
+        });
+      document
+        .getElementById("btnFilterInCart")
+        .addEventListener("click", (e) => {
+          filterOnlyInCart = !filterOnlyInCart;
+          e.target.classList.toggle("active", filterOnlyInCart);
+          renderCatalog();
+        });
+      document
         .getElementById("btnNewItem")
         .addEventListener("click", () => openModal());
       document
@@ -1894,9 +1938,6 @@
       document
         .getElementById("btnExportPdf")
         .addEventListener("click", exportCartToPDF);
-      document
-        .getElementById("itemImageInput")
-        .addEventListener("change", handleImageUpload);
       document
         .getElementById("btnCancelModal")
         .addEventListener("click", closeModal);
@@ -1915,7 +1956,7 @@
 
       document.getElementById("catalogList").addEventListener("click", (e) => {
         const btn = e.target.closest("button[data-action]");
-        if (!btn) return;
+        if (!btn || btn.disabled) return;
         const action = btn.getAttribute("data-action");
         const id = btn.getAttribute("data-id");
         if (action === "edit" && isAdmin()) openModal(id);
@@ -1927,7 +1968,7 @@
 
       document.getElementById("cartList").addEventListener("click", (e) => {
         const btn = e.target.closest("button[data-action]");
-        if (!btn) return;
+        if (!btn || btn.disabled) return;
         const action = btn.getAttribute("data-action");
         const id = btn.getAttribute("data-id");
         if (action === "dec") changeCartQty(id, -1);
