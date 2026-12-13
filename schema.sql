@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS app_users (
 );
 
 INSERT INTO app_users (username, role, password_hash)
-VALUES ('asdw1234', 'admin', 'asdw1234')
+VALUES ('admin', 'admin', 'admin@1234')
 ON CONFLICT (username) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS grocery_items (
