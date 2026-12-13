@@ -85,6 +85,10 @@ function clampQty(val) {
   return Math.min(MAX_ITEM_QTY, Math.max(1, num));
 }
 
+function normalizeUserRole(role) {
+  return role === "cart_readonly" ? "cart_readonly" : "user";
+}
+
 /* ---------------- MAIN SERVERLESS HANDLER ---------------- */
 
 module.exports = async (req, res) => {
@@ -218,8 +222,14 @@ module.exports = async (req, res) => {
         });
     }
 
-    // 4. CART: ADD / UPDATE QTY / TOGGLE CHECK / REMOVE
+    // 4. CART: ADD / UPDATE QTY / TOGGLE CHECK / REMOVE (Blocked for cart_readonly)
     if (path === "/cart" && method === "POST") {
+      if (currentUser.role === "cart_readonly") {
+        return res
+          .status(403)
+          .json({ error: "Your account has read-only cart access." });
+      }
+
       const { itemId, inCart, cartQty, checked } = body;
       if (!itemId) return res.status(400).json({ error: "Missing itemId" });
 
@@ -242,8 +252,14 @@ module.exports = async (req, res) => {
       return res.status(200).json({ success: true });
     }
 
-    // 5. CART: CLEAR ALL
+    // 5. CART: CLEAR ALL (Blocked for cart_readonly)
     if (path === "/cart/clear" && method === "POST") {
+      if (currentUser.role === "cart_readonly") {
+        return res
+          .status(403)
+          .json({ error: "Your account has read-only cart access." });
+      }
+
       const { error } = await supabase
         .from("cart_items")
         .delete()
@@ -289,24 +305,23 @@ module.exports = async (req, res) => {
       return res.status(200).json({ success: true });
     }
 
-    // 8. LIST ALLOWED USERS
+    // 8. LIST ALLOWED USERS (Includes role: "user" | "cart_readonly")
     if (path === "/users" && method === "GET") {
       const { data, error } = await supabase
         .from("app_users")
-        .select("username")
-        .eq("role", "user")
+        .select("username, role")
+        .in("role", ["user", "cart_readonly"])
         .order("username", { ascending: true });
 
       if (error) throw error;
-      return res
-        .status(200)
-        .json({ users: (data || []).map((u) => u.username) });
+      return res.status(200).json({ users: data || [] });
     }
 
-    // 9. ADD OR RENAME USER
+    // 9. ADD OR EDIT USER (Supports role switching between "user" and "cart_readonly")
     if (path === "/users" && method === "POST") {
       const oldUsername = (body.oldUsername || "").trim();
       const newUsername = (body.newUsername || "").trim();
+      const targetRole = normalizeUserRole(body.role);
 
       if (!newUsername)
         return res.status(400).json({ error: "Username cannot be empty." });
@@ -326,14 +341,14 @@ module.exports = async (req, res) => {
       if (oldUsername) {
         const { error } = await supabase
           .from("app_users")
-          .update({ username: newUsername })
+          .update({ username: newUsername, role: targetRole })
           .eq("username", oldUsername)
-          .eq("role", "user");
+          .in("role", ["user", "cart_readonly"]);
         if (error) throw error;
       } else {
         const { error } = await supabase
           .from("app_users")
-          .insert({ username: newUsername, role: "user" });
+          .insert({ username: newUsername, role: targetRole });
         if (error) throw error;
       }
 
@@ -347,7 +362,7 @@ module.exports = async (req, res) => {
         .from("app_users")
         .delete()
         .eq("username", uname)
-        .eq("role", "user");
+        .in("role", ["user", "cart_readonly"]);
 
       if (error) throw error;
       return res.status(200).json({ success: true });
@@ -379,8 +394,8 @@ module.exports = async (req, res) => {
           supabase.from("cart_items").select("item_id, cart_qty, checked"),
           supabase
             .from("app_users")
-            .select("username")
-            .eq("role", "user")
+            .select("username, role")
+            .in("role", ["user", "cart_readonly"])
             .order("username", { ascending: true }),
         ]);
 
@@ -400,7 +415,7 @@ module.exports = async (req, res) => {
 
       return res.status(200).json({
         groceries,
-        allowedUsers: (users || []).map((u) => u.username),
+        allowedUsers: users || [],
       });
     }
 
@@ -447,9 +462,21 @@ module.exports = async (req, res) => {
 
       if (!Array.isArray(body) && Array.isArray(body.allowedUsers)) {
         const usersToInsert = body.allowedUsers
-          .map((u) => String(u).trim())
-          .filter((u) => Boolean(u) && u !== currentUser.username)
-          .map((username) => ({ username, role: "user" }));
+          .map((u) => {
+            if (typeof u === "string") {
+              return { username: u.trim(), role: "user" };
+            }
+            if (u && typeof u.username === "string") {
+              return {
+                username: u.username.trim(),
+                role: normalizeUserRole(u.role),
+              };
+            }
+            return null;
+          })
+          .filter(
+            (u) => u && u.username && u.username !== currentUser.username,
+          );
 
         if (usersToInsert.length > 0) {
           await supabase
